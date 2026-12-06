@@ -55,9 +55,10 @@ jobs:
 
       - name: Install compatible Meson
         run: |
-          python3 -m venv "$RUNNER_TEMP/meson-venv"
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/meson-venv"
           "$RUNNER_TEMP/meson-venv/bin/python" -m pip install --disable-pip-version-check meson==1.4.0
           "$RUNNER_TEMP/meson-venv/bin/meson" --version
+          "$RUNNER_TEMP/meson-venv/bin/python" -c 'import mako; print("Mako", mako.__version__)'
 
       - name: Install Android SDK packages
         run: |
