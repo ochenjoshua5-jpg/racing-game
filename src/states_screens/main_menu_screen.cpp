@@ -690,7 +690,7 @@ void MainMenuScreen::onDisabledItemClicked(const std::string& item)
             new MessageDialog( _("Sorry, an error occurred while contacting "
                                  "the add-ons website. Make sure you are "
                                  "connected to the Internet and that "
-                                 "SuperTuxKart is not blocked by a firewall"));
+                                 "this game is not blocked by a firewall"));
         }
         else if (addons_manager->isLoading())
         {

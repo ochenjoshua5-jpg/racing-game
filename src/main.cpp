@@ -575,7 +575,7 @@ void cmdLineHelp()
 {
     fprintf(stdout,
     "Usage: %s [OPTIONS]\n\n"
-    "Run SuperTuxKart, a go-kart racing game that features "
+    "Run OCHEN DECIDES WTF HAPPENS, a go-kart racing game that features "
     "Tux and friends.\n\n"
     "Options:\n"
     "  -N,  --no-start-screen  Immediately start race without showing a "
@@ -613,7 +613,7 @@ void cmdLineHelp()
     "  -f,  --fullscreen       Use fullscreen display.\n"
     "  -w,  --windowed         Use windowed display (default).\n"
     "  -s,  --screensize=WxH   Set the display size (e.g. 320x200).\n"
-    "  -v,  --version          Print version of SuperTuxKart.\n"
+    "  -v,  --version          Print version of OCHEN DECIDES WTF HAPPENS.\n"
     "       --trackdir=DIR     A directory from which additional tracks are "
                               "loaded.\n"
     "       --seed=n           Seed for random number generation to provide reproducible behavior.\n"
@@ -750,7 +750,7 @@ void cmdLineHelp()
     "                                      fullscreen window, eg. HDMI-0\n"
 #endif
     "\n"
-    "You can visit SuperTuxKart's homepage at "
+    "You can visit the upstream project's homepage at "
     "https://supertuxkart.net\n\n",
     CommandLine::getExecName().c_str()
     );
@@ -760,7 +760,7 @@ void cmdDebugHelp()
 {
     fprintf(stdout,
     "Usage: %s [OPTIONS]\n\n"
-    "Run SuperTuxKart, a go-kart racing game that features "
+    "Run OCHEN DECIDES WTF HAPPENS, a go-kart racing game that features "
     "Tux and friends.\n\n"
     "Debug options (some work only if artist debug mode is enabled):\n"
     "       --debug=s                   s=all Log everything, s=addons Log addons management,\n"
@@ -795,7 +795,7 @@ void cmdDebugHelp()
     "                                   debugging client/server item management.\n"
     "       --network-item-debugging    Print item handling debug information.\n"
     "\n"
-    "You can visit SuperTuxKart's homepage at "
+    "You can visit the upstream project's homepage at "
     "https://supertuxkart.net\n\n",
     CommandLine::getExecName().c_str()
     );
@@ -825,7 +825,7 @@ int handleCmdLineOutputModifier()
     if(CommandLine::has("--version") || CommandLine::has("-v"))
     {
         Log::info("main", "==============================");
-        Log::info("main", "SuperTuxKart, %s.", STK_VERSION ) ;
+        Log::info("main", "OCHEN DECIDES WTF HAPPENS, %s.", STK_VERSION ) ;
         Log::info("main", "==============================");
         cleanUserConfig();
         exit(0);
@@ -2151,7 +2151,7 @@ void askForInternetPermission()
     };   // ConfirmServer
 
     MessageDialog *dialog =
-    new MessageDialog(_("SuperTuxKart may connect to a server "
+    new MessageDialog(_("This game may connect to a server "
         "to download add-ons and notify you of updates.") + L"\n\n"
         + _("Please read our privacy policy at %s.",
             StringUtils::utf8ToWide(stk_config->m_privacy_url))
@@ -2541,7 +2541,7 @@ int main(int argc, char *argv[])
                     #endif
                     MessageDialog *dialog = new MessageDialog(_(
                         "Your graphics driver appears to be very old. Please "
-                        "check if an update is available. SuperTuxKart "
+                        "check if an update is available. OCHEN DECIDES WTF HAPPENS "
                         "recommends a driver supporting %s or better. The game "
                         "will likely still run, but in a reduced-graphics mode.",
                         version),
@@ -2676,7 +2676,7 @@ int main(int argc, char *argv[])
     {
         Log::flushBuffers();
         Log::error("main", "Exception caught : %s.",e.what());
-        Log::error("main", "Aborting SuperTuxKart.");
+        Log::error("main", "Aborting OCHEN DECIDES WTF HAPPENS.");
         Log::flushBuffers();
     }
 

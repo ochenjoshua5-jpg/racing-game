@@ -1377,7 +1377,7 @@ bool onEvent(const SEvent &event)
             sub->addItem(L"Recording unavailable, STK was compiled without\n"
                           "recording support.  Please re-compile STK with\n"
                           "libopenglrecorder to enable recording.  If you got\n"
-                          "SuperTuxKart from your distribution's repositories,\n"
+                          "this game from your distribution's repositories,\n"
                           "please use the official binaries, or contact your\n"
                           "distributions's package mantainer.");
 #endif

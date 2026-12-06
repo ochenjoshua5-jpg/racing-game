@@ -15,5 +15,6 @@
         <skin I18N="Theme variant name" text="Ruby"/>
         <skin I18N="Theme variant name" text="Coal"/>
         <skin I18N="Theme variant name" text="Desert"/>
+        <skin I18N="Theme variant name" text="Ochen"/>
     </theme_variant>
 </themes>

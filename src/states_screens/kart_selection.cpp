@@ -1281,9 +1281,10 @@ void KartSelectionScreen::allPlayersDone()
 
         RaceManager::get()->setPlayerKart(n, selected_kart);
 
-        // Set handicap if needed
-        if (m_multiplayer && UserConfigParams::m_per_player_difficulty)
-            RaceManager::get()->setPlayerHandicap(n, m_kart_widgets[n].getHandicap());
+        // Apply the selected profile's handicap in both solo and split-screen
+        // races. Fendi is always a little slower as this edition's underdog.
+        RaceManager::get()->setPlayerHandicap(
+            n, m_kart_widgets[n].getHandicap());
     }
 
     // ---- Switch to assign mode

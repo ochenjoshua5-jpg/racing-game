@@ -66,6 +66,9 @@ private:
      * loading stage (initRemainingData). */
     const XMLNode *m_player_data;
 
+    /** True after this edition's starter profiles have been seeded once. */
+    bool m_brand_profiles_seeded;
+
     void load();
      PlayerManager();
     ~PlayerManager();
