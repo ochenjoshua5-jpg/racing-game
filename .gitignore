@@ -73,6 +73,7 @@ android/.cxx
 android/src/main/java/HID*
 android/src/main/java/SDL*
 android-*
+!.github/workflows/android-apk.yml
 *.apk
 *.keystore
 

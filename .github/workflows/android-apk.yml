@@ -1,0 +1,138 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - "arena/ba7cce79-racing-game"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build arm64 Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            advancecomp autoconf automake bison build-essential cmake curl flex \
+            gettext git imagemagick libjpeg-turbo-progs libtool meson ninja-build \
+            optipng pkg-config pngquant python-is-python3 python3-mako \
+            python3-packaging unzip vorbis-tools wget
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;28.1.13356709"
+
+      - name: Download mobile game assets
+        env:
+          ASSETS_ARCHIVE: ${{ runner.temp }}/stk-assets-lq.zip
+          ASSETS_DIR: ${{ runner.temp }}/stk-assets
+        run: |
+          mkdir -p "$ASSETS_DIR"
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://github.com/supertuxkart/stk-assets-mobile/releases/download/git/stk-assets-lq.zip" \
+            --output "$ASSETS_ARCHIVE"
+          unzip -q "$ASSETS_ARCHIVE" -d "$ASSETS_DIR"
+          ASSETS_ROOT="$(find "$ASSETS_DIR" -type d -name tracks -print -quit | xargs -r dirname)"
+          if [ -z "$ASSETS_ROOT" ] || [ ! -d "$ASSETS_ROOT/karts" ]; then
+            echo "Could not find the mobile assets root containing tracks/ and karts/." >&2
+            find "$ASSETS_DIR" -maxdepth 3 -type d | head -80
+            exit 1
+          fi
+          echo "ASSETS_ROOT=$ASSETS_ROOT" >> "$GITHUB_ENV"
+          echo "Using mobile assets from $ASSETS_ROOT"
+
+      - name: Generate optimized Android assets
+        run: |
+          cd android
+          ASSETS_PATHS="$ASSETS_ROOT" ./generate_assets.sh
+
+      - name: Download Android dependency sources
+        run: |
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://github.com/supertuxkart/dependencies/releases/download/preview/dependencies-android-src.tar.xz" \
+            --output "$RUNNER_TEMP/dependencies-android-src.tar.xz"
+          tar -xf "$RUNNER_TEMP/dependencies-android-src.tar.xz" -C lib
+
+      - name: Restore Android native dependency cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            android/deps-arm64-v8a
+            android/mesa/arm64-v8a
+          key: android-native-${{ runner.os }}-ndk28.1.13356709-arm64-${{ hashFiles('android/make_deps.sh') }}
+
+      - name: Build native Android dependencies
+        env:
+          STK_NDK_VERSION: 28.1.13356709
+          COMPILE_ARCH: aarch64
+        run: |
+          export NDK_PATH="$ANDROID_HOME/ndk"
+          cd android
+          ./make_deps.sh
+
+      - name: Build APK
+        env:
+          STK_NDK_VERSION: 28.1.13356709
+          COMPILE_ARCH: aarch64
+          BUILD_TYPE: debug
+        run: |
+          export SDK_PATH="$ANDROID_HOME"
+          export NDK_PATH="$ANDROID_HOME/ndk"
+          cd android
+          ./make.sh
+          APK="$(find build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "Gradle completed without producing a debug APK." >&2
+            find build/outputs -maxdepth 5 -type f -print || true
+            exit 1
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          cp "$APK" "$GITHUB_WORKSPACE/artifacts/OCHEN-DECIDES-WTF-HAPPENS-android-arm64-debug.apk"
+          sha256sum "$GITHUB_WORKSPACE/artifacts/OCHEN-DECIDES-WTF-HAPPENS-android-arm64-debug.apk" \
+            | tee "$GITHUB_WORKSPACE/artifacts/SHA256SUMS.txt"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: OCHEN-DECIDES-WTF-HAPPENS-android-arm64-${{ github.sha }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Summarize build
+        if: always()
+        run: |
+          {
+            echo "## Android APK build"
+            echo "- Target: arm64-v8a"
+            echo "- Build type: debug (sideload/test build)"
+            echo "- Artifact: OCHEN-DECIDES-WTF-HAPPENS-android-arm64-${GITHUB_SHA}"
+          } >> "$GITHUB_STEP_SUMMARY"
