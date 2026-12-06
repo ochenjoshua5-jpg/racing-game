@@ -50,7 +50,7 @@ jobs:
           sudo apt-get install --no-install-recommends -y \
             advancecomp autoconf automake bison build-essential cmake curl flex \
             gettext git imagemagick libjpeg-turbo-progs libtool meson ninja-build \
-            optipng pkg-config pngquant python-is-python3 python3-mako \
+            optipng patch pkg-config pngquant python-is-python3 python3-mako \
             python3-packaging unzip vorbis-tools wget
 
       - name: Install Android SDK packages
@@ -100,7 +100,7 @@ jobs:
           path: |
             android/deps-arm64-v8a
             android/mesa/arm64-v8a
-          key: android-native-${{ runner.os }}-ndk28.1.13356709-arm64-${{ hashFiles('android/make_deps.sh') }}
+          key: android-native-${{ runner.os }}-ndk28.1.13356709-arm64-${{ hashFiles('android/make_deps.sh', 'android/shaderc-glslang-makefile.diff') }}
 
       - name: Build native Android dependencies
         env:
@@ -128,7 +128,7 @@ jobs:
           path: |
             android/deps-arm64-v8a
             android/mesa/arm64-v8a
-          key: android-native-${{ runner.os }}-ndk28.1.13356709-arm64-${{ hashFiles('android/make_deps.sh') }}
+          key: android-native-${{ runner.os }}-ndk28.1.13356709-arm64-${{ hashFiles('android/make_deps.sh', 'android/shaderc-glslang-makefile.diff') }}
 
       - name: Build APK
         env:

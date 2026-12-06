@@ -36,6 +36,7 @@ src/html
 *.a
 *.patch
 *.diff
+!android/shaderc-glslang-makefile.diff
 *.obj
 *.orig
 *.rej
