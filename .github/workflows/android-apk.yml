@@ -94,7 +94,8 @@ jobs:
           tar -xf "$RUNNER_TEMP/dependencies-android-src.tar.xz" -C lib
 
       - name: Restore Android native dependency cache
-        uses: actions/cache@v5
+        id: android-native-cache
+        uses: actions/cache/restore@v5
         with:
           path: |
             android/deps-arm64-v8a
@@ -108,7 +109,26 @@ jobs:
         run: |
           export NDK_PATH="$ANDROID_HOME/ndk"
           cd android
-          ./make_deps.sh
+          set -o pipefail
+          [ -f deps-arm64-v8a/libogg/libogg.a ] || rm -f deps-arm64-v8a/libogg.stamp
+          [ -f deps-arm64-v8a/libvorbis/lib/libvorbis.a ] || rm -f deps-arm64-v8a/libvorbis.stamp
+          ./make_deps.sh 2>&1 | tee "$RUNNER_TEMP/android-native-deps.log"
+          for lib in deps-arm64-v8a/libogg/libogg.a deps-arm64-v8a/libvorbis/lib/libvorbis.a; do
+            if [ ! -f "$lib" ]; then
+              echo "Required Android static library is missing: $lib" | tee -a "$RUNNER_TEMP/android-native-deps.log" >&2
+              find "$(dirname "$lib")" -maxdepth 4 -type f -print 2>/dev/null | tee -a "$RUNNER_TEMP/android-native-deps.log" || true
+              exit 1
+            fi
+          done
+
+      - name: Save Android native dependency cache
+        if: steps.android-native-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            android/deps-arm64-v8a
+            android/mesa/arm64-v8a
+          key: android-native-${{ runner.os }}-ndk28.1.13356709-arm64-${{ hashFiles('android/make_deps.sh') }}
 
       - name: Build APK
         env:
@@ -132,35 +152,42 @@ jobs:
           sha256sum "$GITHUB_WORKSPACE/artifacts/OCHEN-DECIDES-WTF-HAPPENS-android-arm64-debug.apk" \
             | tee "$GITHUB_WORKSPACE/artifacts/SHA256SUMS.txt"
 
-      - name: Report APK build failure details
+      - name: Report Android build failure details
         if: failure()
-        env:
-          BUILD_LOG: ${{ runner.temp }}/android-apk-build.log
         run: |
-          if [ -f "$BUILD_LOG" ]; then
-            tail -n 80 "$BUILD_LOG" > "$RUNNER_TEMP/android-apk-build-tail.txt"
+          FOUND_LOG=0
+          for BUILD_LOG in "$RUNNER_TEMP/android-native-deps.log" "$RUNNER_TEMP/android-apk-build.log"; do
+            if [ ! -f "$BUILD_LOG" ]; then
+              continue
+            fi
+            FOUND_LOG=1
+            LOG_NAME="$(basename "$BUILD_LOG")"
+            tail -n 80 "$BUILD_LOG" > "$RUNNER_TEMP/$LOG_NAME.tail"
             {
-              echo "### Android build log tail"
+              echo "### $LOG_NAME (last 80 lines)"
               echo '```text'
-              cat "$RUNNER_TEMP/android-apk-build-tail.txt"
+              cat "$RUNNER_TEMP/$LOG_NAME.tail"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            DETAIL="$(grep -Ei '(^e:|error:|fatal|FAILURE:|What went wrong:|Execution failed|Could not|No such file)' "$BUILD_LOG" | tail -n 10 || true)"
+            DETAIL="$(grep -Ei '(^e:|error:|fatal|FAILURE:|What went wrong:|Execution failed|Could not|No such file|missing file|Error occurred)' "$BUILD_LOG" | tail -n 10 || true)"
             if [ -z "$DETAIL" ]; then
               DETAIL="$(tail -n 20 "$BUILD_LOG")"
             fi
             DETAIL="$(printf '%s' "$DETAIL" | tr '\n' ' ' | cut -c1-3000 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e 's/:/%3A/g' -e 's/,/%2C/g')"
-            echo "::error title=APK build diagnostics::$DETAIL"
-          else
-            echo "::error title=APK build diagnostics::No build log was captured."
+            echo "::error title=$LOG_NAME diagnostics::$DETAIL"
+          done
+          if [ "$FOUND_LOG" -eq 0 ]; then
+            echo "::error title=Android build diagnostics::No build log was captured."
           fi
 
-      - name: Upload APK build log
+      - name: Upload Android build logs
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: Android-APK-build-log-${{ github.sha }}
-          path: ${{ runner.temp }}/android-apk-build.log
+          name: Android-build-logs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/android-native-deps.log
+            ${{ runner.temp }}/android-apk-build.log
           if-no-files-found: warn
           retention-days: 7
 

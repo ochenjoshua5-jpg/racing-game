@@ -23,9 +23,10 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 # A helper function that checks if error ocurred
 check_error()
 {
-    if [ $? -gt 0 ]; then
-        echo "Error ocurred."
-        exit
+    local status=$?
+    if [ "$status" -ne 0 ]; then
+        echo "Error occurred (exit code $status)." >&2
+        exit "$status"
     fi
 }
 
