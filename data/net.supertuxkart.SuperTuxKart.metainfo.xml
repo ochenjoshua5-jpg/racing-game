@@ -4,8 +4,8 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0+</project_license>
   <launchable type="desktop-id">supertuxkart.desktop</launchable>
-  <name>SuperTuxKart</name>
-  <summary>A 3D open-source kart racing game</summary>
+  <name>OCHEN DECIDES WTF HAPPENS</name>
+  <summary>A personalized 3D open-source kart racing game</summary>
   <summary xml:lang="zh-Hant-TW">3D 開源卡丁車賽車遊戲</summary>
   <summary xml:lang="zh-Hant-HK">3D 開源卡丁車賽車遊戲</summary>
   <summary xml:lang="zh-Hans-CN">一个三维开源赛车游戏</summary>
@@ -51,7 +51,7 @@
   <summary xml:lang="ar">لعبة سباق سيارات ثلاثية الأبعاد مفتوحة المصدر</summary>
   <description>
     <p>
-      Karts. Nitro. Action! SuperTuxKart is a 3D open-source arcade racer with a variety of characters, tracks, and modes to play. Our aim is to create a game that is more fun than realistic, and provide an enjoyable experience for all ages.
+      Karts. Nitro. Action! OCHEN DECIDES WTF HAPPENS is a personalized edition of a 3D open-source arcade racer with a variety of characters, tracks, and modes to play. Our aim is to create a game that is more fun than realistic, and provide an enjoyable experience for all ages.
     </p>
     <p xml:lang="zh-Hant-TW">卡丁車。氮氣。行動！ SuperTuxKart 是一款 3D 開源卡丁車賽車遊戲，具有多種角色，賽道和遊戲模式。我們的目標是創造一款比逼真更有趣的遊戲，並為所有年齡層的用戶提供愉悅的體驗。</p>
     <p xml:lang="zh-Hant-HK">卡丁車。氮氣。行動！ SuperTuxKart 是一款 3D 開源卡丁車賽車遊戲，具有多種角色，賽道和遊戲模式。我們的目標是創造一款比逼真更有趣的遊戲，並為所有年齡層的用戶提供愉悅的體驗。</p>

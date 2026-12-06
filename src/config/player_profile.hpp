@@ -136,6 +136,10 @@ public:
     void saveSession(int user_id, const std::string &token);
     void clearSession(bool save=true);
     void addIcon();
+    void setIconFilename(const std::string& filename)
+    {
+        m_icon_filename = filename;
+    }
 
     /** Abstract virtual classes, to be implemented by the OnlinePlayer. */
     virtual void setUserDetails(std::shared_ptr<Online::HTTPRequest> request,

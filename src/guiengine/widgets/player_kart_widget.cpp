@@ -36,6 +36,15 @@
 
 using namespace GUIEngine;
 
+namespace
+{
+    bool isFendiProfile(const PlayerProfile* profile)
+    {
+        return profile && StringUtils::toLowerCase(
+            StringUtils::wideToUtf8(profile->getName())) == "fendi";
+    }
+}
+
 PlayerKartWidget::PlayerKartWidget(KartSelectionScreen* parent,
                                    StateManager::ActivePlayer* associated_player,
                                    core::recti area, const int player_id,
@@ -54,7 +63,8 @@ PlayerKartWidget::PlayerKartWidget(KartSelectionScreen* parent,
     m_associated_player = associated_player;
     x_speed = y_speed = w_speed = h_speed = 1.0f;
     m_ready = false;
-    m_handicap = HANDICAP_NONE;
+    m_handicap = isFendiProfile(m_associated_player->getConstProfile())
+        ? HANDICAP_MEDIUM : HANDICAP_NONE;
     m_not_updated_yet = true;
 
     m_irrlicht_widget_id = irrlicht_widget_id;
@@ -144,6 +154,8 @@ PlayerKartWidget::PlayerKartWidget(KartSelectionScreen* parent,
 
     // ----- Kart model view
     m_model_view = new ModelViewWidget();
+    if (m_handicap != HANDICAP_NONE)
+        m_model_view->setBadge(ANCHOR_BADGE);
 
     m_model_view->m_x = model_x;
     m_model_view->m_y = model_y;
@@ -181,6 +193,7 @@ PlayerKartWidget::PlayerKartWidget(KartSelectionScreen* parent,
                        default_kart.c_str());
     }
     m_kart_internal_name = props->getIdent();
+    m_kart_stats->setValues(props, m_handicap);
 
     const KartModel &kart_model = props->getMasterKartModel();
     
@@ -647,7 +660,12 @@ GUIEngine::EventPropagation PlayerKartWidget::transmitEvent(Widget* w,
             PlayerProfile* profile = PlayerManager::get()->getPlayer(
                 UserConfigParams::m_per_player_difficulty ? spinner_value / 2 : spinner_value);
             m_associated_player->setPlayerProfile(profile);
-            if(UserConfigParams::m_per_player_difficulty && spinner_value % 2 != 0)
+            // Fendi keeps the custom-edition underdog handicap even when the
+            // optional per-player difficulty setting is turned off.
+            const bool use_handicap = isFendiProfile(profile) ||
+                (UserConfigParams::m_per_player_difficulty &&
+                 spinner_value % 2 != 0);
+            if (use_handicap)
             {
                 m_handicap = HANDICAP_MEDIUM;
                 m_model_view->setBadge(ANCHOR_BADGE);

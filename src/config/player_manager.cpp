@@ -148,6 +148,7 @@ Online::OnlineProfile* PlayerManager::getCurrentOnlineProfile()
 PlayerManager::PlayerManager()
 {
     m_current_player = NULL;
+    m_brand_profiles_seeded = false;
     load();
 }   // PlayerManager
 
@@ -191,6 +192,8 @@ void PlayerManager::load()
         return;
     }
 
+    m_player_data->get("ochen-profiles-seeded", &m_brand_profiles_seeded);
+
     std::vector<XMLNode*> player_list;
     m_player_data->getNodes("player", player_list);
     for(unsigned int i=0; i<player_list.size(); i++)
@@ -225,6 +228,7 @@ void PlayerManager::initRemainingData()
     std::vector<XMLNode*> player_nodes;
     if(m_player_data)
         m_player_data->getNodes("player", player_nodes);
+    const bool had_profiles = m_all_players.size() > 0;
     for (unsigned int i = 0; i<m_all_players.size(); i++)
     {
         // On the first time STK is run, there is no player data,
@@ -235,6 +239,47 @@ void PlayerManager::initRemainingData()
         else   // not a first time start, load remaining data
             m_all_players[i].loadRemainingData(player_nodes[i]);
     }
+
+    // Seed the personalized edition's local roster without replacing any
+    // existing profile or its saved progress.
+    const auto getOrAddBrandProfile = [this](const char* name,
+        const char* icon_asset, const char* icon_filename) -> PlayerProfile*
+    {
+        const std::string wanted_name = StringUtils::toLowerCase(name);
+        for (unsigned int i = 0; i < getNumPlayers(); i++)
+        {
+            PlayerProfile* existing = getPlayer(i);
+            if (StringUtils::toLowerCase(
+                    StringUtils::wideToUtf8(existing->getName())) == wanted_name)
+                return existing;
+        }
+
+        PlayerProfile* profile = addNewPlayer(core::stringw(name));
+        const std::string user_icon = file_manager->getUserConfigFile(icon_filename);
+        const std::string source_icon =
+            file_manager->getAsset(FileManager::GUI_ICON, icon_asset);
+        if (file_manager->fileExists(user_icon) ||
+            file_manager->copyFile(source_icon, user_icon))
+            profile->setIconFilename(icon_filename);
+        return profile;
+    };
+
+    PlayerProfile* joshua = NULL;
+    if (!m_brand_profiles_seeded)
+    {
+        joshua = getOrAddBrandProfile(
+            "Joshua Ochen", "profile_joshua.jpg", "ochen_joshua.jpg");
+        getOrAddBrandProfile("Fendi", "profile_fendi.jpg", "ochen_fendi.jpg");
+        getOrAddBrandProfile("Mpiima", "profile_mpiima.jpg", "ochen_mpiima.jpg");
+        if (std::string(UserConfigParams::m_skin_file) == "classic")
+            UserConfigParams::m_skin_file = "cartoon-ochen";
+        m_brand_profiles_seeded = true;
+    }
+
+    // A clean install starts with Joshua selected; existing users keep their
+    // saved selection (or can still choose one from the normal profile screen).
+    if (!had_profiles && !m_current_player && joshua)
+        setCurrentPlayer(joshua);
 
     delete m_player_data;
     m_player_data = NULL;
@@ -255,7 +300,8 @@ void PlayerManager::save()
         UTFWriter players_file((filename + "new").c_str(), false);
 
         players_file << "<?xml version=\"1.0\"?>\n";
-        players_file << "<players version=\"1\" >\n";
+        players_file << "<players version=\"1\" ochen-profiles-seeded=\""
+                     << m_brand_profiles_seeded << "\">\n";
 
         if(m_current_player)
         {

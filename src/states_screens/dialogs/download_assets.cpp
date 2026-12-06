@@ -100,7 +100,7 @@ DownloadAssets::DownloadAssets()
         m_progress->setVisible(false);
 
     IconButtonWidget* icon = getWidget<IconButtonWidget>("icon");
-    icon->setImage(file_manager->getAsset(FileManager::GUI_ICON, "logo.png"),
+    icon->setImage(file_manager->getAsset(FileManager::GUI_ICON, "logo_ochen.png"),
         IconButtonWidget::ICON_PATH_TYPE_ABSOLUTE);
 
     core::stringw unit =
@@ -110,16 +110,16 @@ DownloadAssets::DownloadAssets()
     getWidget<LabelWidget>("size")->setText(size, false);
 
     // I18N: In download assets dialog
-    core::stringw msg = _("SuperTuxKart will download full assets "
-        "(including high quality textures and music) for better "
+    core::stringw msg = _("This game will download full assets "
+        "(including high quality textures and music) for a better "
         "gaming experience, this will use your mobile data if you don't have "
         "a wifi connection.");
 #ifdef ANDROID
     if (SDL_IsAndroidTV())
     {
         // I18N: In download assets dialog
-        msg = _("SuperTuxKart will download full assets "
-            "(including high quality textures and music) for better "
+        msg = _("This game will download full assets "
+            "(including high quality textures and music) for a better "
             "gaming experience.");
     }
 #endif

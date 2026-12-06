@@ -1,9 +1,10 @@
-= SuperTuxKart =
-A Kart Racing Game Featuring Tux & Friends
+= OCHEN DECIDES WTF HAPPENS =
+A personalized kart-racing edition.
 - Version $STKVERSION$
-- Visit us at supertuxkart.net
-- SuperTuxKart is released under GPL 3.0
-- Assets are released under Creative Commons and other licenses
+- Made by Joshua Ochen
+- Based on SuperTuxKart; original contributors are credited below.
+- Visit supertuxkart.net for the upstream project.
+- Source code is released under GPL 3.0; assets retain their respective licenses.
 
 = Joerg Henrichs (hiker) =
 

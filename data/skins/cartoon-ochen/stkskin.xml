@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ochen custom skin: midnight navy, electric teal, and restrained gold. -->
+<skin base_theme_name="Cartoon" variant_name="Ochen" author="Joshua Ochen" base_theme="cartoon">
+    <element type="background" image="background.jpg" horizontal-cut="true" vertical-cut="true"/>
+    <element type="button" state="neutral" image="button.png"
+             left_border="40" right_border="40" top_border="12" bottom_border="12"
+             preserve_h_aspect_ratios="false" hborder_out_portion="0" vborder_out_portion="0"
+             h_inner_padding="0.15" v_inner_padding="0.35"/>
+    <element type="button" state="focused" image="button_focused.png"
+             left_border="40" right_border="40" top_border="12" bottom_border="12"
+             preserve_h_aspect_ratios="false" hborder_out_portion="0" vborder_out_portion="0"
+             h_inner_padding="0.15" v_inner_padding="0.35"/>
+    <element type="tab" state="neutral" image="tab.png"
+             left_border="44" right_border="44" top_border="28" bottom_border="28"
+             preserve_h_aspect_ratios="false" hborder_out_portion="0" vborder_out_portion="0"
+             h_inner_padding="0" v_inner_padding="-12" h_margin="0" v_margin="0"/>
+    <element type="tab" state="focused" image="tab_focus.png"
+             left_border="44" right_border="44" top_border="28" bottom_border="28"
+             preserve_h_aspect_ratios="false" hborder_out_portion="0" vborder_out_portion="0"
+             h_inner_padding="0" v_inner_padding="-12" h_margin="0" v_margin="0"/>
+    <element type="tab" state="down" image="tab.png"
+             left_border="44" right_border="44" top_border="28" bottom_border="28"
+             preserve_h_aspect_ratios="false" hborder_out_portion="0" vborder_out_portion="0"
+             h_inner_padding="0" v_inner_padding="-12" h_margin="0" v_margin="0"/>
+    <color type="text" state="neutral" r="232" g="242" b="248"/>
+    <color type="brighttext" state="neutral" r="70" g="225" b="234"/>
+    <color type="text" state="focused" r="255" g="255" b="255"/>
+    <color type="credits_text" state="neutral" r="142" g="205" b="209"/>
+    <color type="emphasis_text" state="neutral" r="222" g="185" b="104"/>
+    <color type="emphasis_text" state="focused" r="255" g="218" b="139"/>
+    <color type="font" state="top" a="255" r="90" g="211" b="222"/>
+</skin>

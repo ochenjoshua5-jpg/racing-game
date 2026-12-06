@@ -284,7 +284,7 @@ void Log::writeLine(const char *line, int level)
 #ifdef WIN32
     if (level >= LL_FATAL)
     {
-        MessageBoxA(NULL, line, "SuperTuxKart - Fatal error", MB_OK);
+        MessageBoxA(NULL, line, "OCHEN DECIDES WTF HAPPENS - Fatal error", MB_OK);
     }
 #endif
 }   // _fluhBuffers
