@@ -17,6 +17,9 @@ export HOST_X86=i686-linux-android
 export ARCH_X86_64=x86_64
 export HOST_X86_64=x86_64-linux-android
 
+# Matches libadrenotools in the Android dependency source archive.
+export LIBADRENOTOOLS_REV=8fae8ce254dfc1344527e05301e43f37dea2df80
+
 # For cmake 4.0 until stk dependencies are updated
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
@@ -390,10 +393,20 @@ build_deps()
             echo "Compiling $ARCH_OPTION libadrenotools"
             mkdir -p "$DIRNAME/deps-$ARCH_OPTION/libadrenotools"
             mkdir -p "$DIRNAME/mesa/arm64-v8a"
-            git clone "$DIRNAME/../lib/libadrenotools" "$DIRNAME/deps-$ARCH_OPTION/libadrenotools"
+            if git -C "$DIRNAME/../lib/libadrenotools" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+                git clone "$DIRNAME/../lib/libadrenotools" "$DIRNAME/deps-$ARCH_OPTION/libadrenotools"
+            else
+                # The Android dependency source tarball omits .git metadata.
+                git clone https://github.com/bylaws/libadrenotools.git \
+                    "$DIRNAME/deps-$ARCH_OPTION/libadrenotools"
+                git -C "$DIRNAME/deps-$ARCH_OPTION/libadrenotools" \
+                    checkout "$LIBADRENOTOOLS_REV"
+            fi
+            check_error
 
             cd "$DIRNAME/deps-$ARCH_OPTION/libadrenotools"
             git submodule update --init
+            check_error
             cmake . -DCMAKE_TOOLCHAIN_FILE=../../../cmake/Toolchain-android.cmake \
                     -DHOST=$HOST -DARCH=$ARCH -DCMAKE_C_FLAGS="-fpic -O3 -g"      \
                     -DCMAKE_CXX_FLAGS="-fpic -O3 -g"                              \
