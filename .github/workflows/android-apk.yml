@@ -112,7 +112,7 @@ jobs:
           set -o pipefail
           [ -f deps-arm64-v8a/libogg/libogg.a ] || rm -f deps-arm64-v8a/libogg.stamp
           [ -f deps-arm64-v8a/libvorbis/lib/libvorbis.a ] || rm -f deps-arm64-v8a/libvorbis.stamp
-          ./make_deps.sh 2>&1 | tee "$RUNNER_TEMP/android-native-deps.log"
+          sh -x ./make_deps.sh 2>&1 | tee "$RUNNER_TEMP/android-native-deps.log"
           for lib in deps-arm64-v8a/libogg/libogg.a deps-arm64-v8a/libvorbis/lib/libvorbis.a; do
             if [ ! -f "$lib" ]; then
               echo "Required Android static library is missing: $lib" | tee -a "$RUNNER_TEMP/android-native-deps.log" >&2
@@ -169,10 +169,7 @@ jobs:
               cat "$RUNNER_TEMP/$LOG_NAME.tail"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            DETAIL="$(grep -Ei '(^e:|error:|fatal|FAILURE:|What went wrong:|Execution failed|Could not|No such file|missing file|Error occurred)' "$BUILD_LOG" | tail -n 10 || true)"
-            if [ -z "$DETAIL" ]; then
-              DETAIL="$(tail -n 20 "$BUILD_LOG")"
-            fi
+            DETAIL="$(tail -c 2800 "$BUILD_LOG")"
             DETAIL="$(printf '%s' "$DETAIL" | tr '\n' ' ' | cut -c1-3000 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e 's/:/%3A/g' -e 's/,/%2C/g')"
             echo "::error title=$LOG_NAME diagnostics::$DETAIL"
           done

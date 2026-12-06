@@ -55,7 +55,7 @@ export APP_ICON_ADAPTIVE_FG_DEBUG="$DIRNAME/icon_adaptive_fg-dbg.png"
 # A helper function that checks if error ocurred
 check_error()
 {
-    local status=$?
+    status=$?
     if [ "$status" -ne 0 ]; then
         echo "Error occurred (exit code $status)." >&2
         exit "$status"
