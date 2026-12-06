@@ -393,7 +393,7 @@ build_deps()
             echo "Compiling $ARCH_OPTION libadrenotools"
             mkdir -p "$DIRNAME/deps-$ARCH_OPTION/libadrenotools"
             mkdir -p "$DIRNAME/mesa/arm64-v8a"
-            if git -C "$DIRNAME/../lib/libadrenotools" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+            if [ -e "$DIRNAME/../lib/libadrenotools/.git" ]; then
                 git clone "$DIRNAME/../lib/libadrenotools" "$DIRNAME/deps-$ARCH_OPTION/libadrenotools"
             else
                 # The Android dependency source tarball omits .git metadata.
