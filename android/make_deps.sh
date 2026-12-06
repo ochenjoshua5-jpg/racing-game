@@ -411,6 +411,7 @@ build_deps()
                     -DHOST=$HOST -DARCH=$ARCH -DCMAKE_C_FLAGS="-fpic -O3 -g"      \
                     -DCMAKE_CXX_FLAGS="-fpic -O3 -g"                              \
                     -DCMAKE_SHARED_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
+            check_error
             make -j $(($(nproc) + 1))
             check_error
             cp "$DIRNAME/deps-$ARCH_OPTION/libadrenotools/src/hook/libhook_impl.so" "$DIRNAME/mesa/arm64-v8a"
@@ -468,6 +469,7 @@ EOF
                 -Dvalgrind=disabled \
                 -Dzstd=disabled \
                 -Dshader-cache=disabled
+            check_error
             meson compile -C build
             check_error
             cp "$DIRNAME/deps-$ARCH_OPTION/mesa/build/src/freedreno/vulkan/libvulkan_freedreno.so" "$DIRNAME/mesa/arm64-v8a"
