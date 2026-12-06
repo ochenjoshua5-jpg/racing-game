@@ -49,7 +49,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y \
             advancecomp autoconf automake bison build-essential cmake curl flex \
-            gettext git imagemagick libjpeg-turbo-progs libtool meson ninja-build \
+            gettext git glslang-tools imagemagick libjpeg-turbo-progs libtool meson ninja-build \
             optipng patch pkg-config pngquant python-is-python3 python3-mako \
             python3-packaging python3-venv unzip vorbis-tools wget
 
@@ -116,6 +116,7 @@ jobs:
           export NDK_PATH="$ANDROID_HOME/ndk"
           export PATH="$RUNNER_TEMP/meson-venv/bin:$PATH"
           meson --version
+          glslangValidator --version
           cd android
           set -o pipefail
           [ -f deps-arm64-v8a/libogg/libogg.a ] || rm -f deps-arm64-v8a/libogg.stamp
